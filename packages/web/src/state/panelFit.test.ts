@@ -4,7 +4,8 @@ import {
   MAX_AUTO_PANEL_WIDTH,
   MIN_MAP_WIDTH,
   MIN_PANEL_WIDTH,
-  autoPanelFit
+  autoPanelFit,
+  columnChromeHeight
 } from "./panelFit.js";
 
 describe("autoPanelFit", () => {
@@ -61,5 +62,32 @@ describe("autoPanelFit", () => {
       mapAspect: 0
     });
     expect(width.panelWidth).toBe(340);
+  });
+});
+
+describe("columnChromeHeight", () => {
+  const board = { left: 18, right: 818, bottom: 620, width: 800 };
+
+  it("is just the board's border when the map has its column to itself", () => {
+    // Top bar and order controls sit in the right column, past the board's right edge.
+    const mates = [
+      { left: 844, right: 1262, bottom: 90, width: 418 },
+      { left: 844, right: 1262, bottom: 170, width: 418 }
+    ];
+    expect(columnChromeHeight(18, 600, board, mates)).toBe(2);
+  });
+
+  it("counts whatever is stacked above and below the map", () => {
+    const mates = [
+      { left: 18, right: 1262, bottom: 80, width: 1244 }, // top bar across the layout
+      { left: 18, right: 818, bottom: 770, width: 800 } // order controls under the map
+    ];
+    expect(columnChromeHeight(18, 600, { ...board, bottom: 702 }, mates)).toBe(152);
+  });
+
+  it("ignores mates that are not rendered", () => {
+    expect(columnChromeHeight(18, 600, board, [{ left: 0, right: 0, bottom: 0, width: 0 }])).toBe(
+      2
+    );
   });
 });
