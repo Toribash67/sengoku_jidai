@@ -35,7 +35,7 @@ import { Hand } from "./components/board/Hand.js";
 import { describeArea } from "./components/board/areaLabel.js";
 import type { EventLookup } from "./components/board/eventLog.js";
 import { GameLog } from "./components/board/GameLog.js";
-import { buildLogEntries, mergeChat, type LoggedEvent } from "./components/board/gameLog.js";
+import { buildLogEntries, mergeChat, type LoggedEvent } from "./components/board/logEntries.js";
 import { capitalizeSeat, seatDisplayName } from "./components/board/gameOver.js";
 import { CommanderPips } from "./components/CommanderPips.js";
 import { GameOverOverlay } from "./components/GameOverOverlay.js";
@@ -1151,71 +1151,67 @@ export function App() {
 
   return (
     <main className="app-shell" data-active-seat={turnSeat}>
-      <header className="top-bar">
-        <div className="title-block">
-          {/* The live instruction, promoted to the primary "general's order" line. The game
-              title lives in the browser tab + start screen, kept out of the bar to save height. */}
-          <p className="command-prompt">{game.view.prompt}</p>
-        </div>
-        <div className="scoreboard" aria-label="Game status">
-          <div className="scoreboard-main">
-            <span className={`score score-red${turnSeat === "red" ? " is-active" : ""}`}>
-              {game.view.initiative === "red" ? <InitiativeBadge side="red" /> : null}
-              <span className="score-side">Red</span>
-              <span className="score-marker" aria-hidden="true" />
-              <span className="score-vp">{game.view.victoryPoints.red}</span>
-            </span>
-            <span className="score-dash" aria-hidden="true">
-              —
-            </span>
-            <span className={`score score-black${turnSeat === "black" ? " is-active" : ""}`}>
-              <span className="score-vp">{game.view.victoryPoints.black}</span>
-              <span className="score-marker" aria-hidden="true" />
-              <span className="score-side">Black</span>
-              {game.view.initiative === "black" ? <InitiativeBadge side="black" /> : null}
-            </span>
-            <span className="round-meta">
-              <span className="round-line">
-                <span className="round-no">Round {game.view.round}</span>
-                <span className="round-total">/ {game.view.maxRounds}</span>
-              </span>
-              <span className="phase-name">{phaseLabel(game.view.phase)}</span>
-            </span>
-          </div>
-          {/* Commander-remaining pips on their own row so the info line above stays within a
-              phone-width top bar. Red aligns left, Black right, mirroring the score line. */}
-          <div className="scoreboard-pips">
-            <span className="score-red">
-              <CommanderPips
-                total={game.view.commandersTotal.red}
-                remaining={game.view.commandersRemaining.red}
-              />
-            </span>
-            <span className="score-black">
-              <CommanderPips
-                total={game.view.commandersTotal.black}
-                remaining={game.view.commandersRemaining.black}
-              />
-            </span>
-          </div>
-        </div>
-      </header>
-
       <section
         className="game-layout"
         ref={layoutRef}
         style={
           {
             "--panel-width": `${panelFit.panelWidth}px`,
-            ...(panelFit.layoutHeight !== null
-              ? { "--layout-height": `${panelFit.layoutHeight}px` }
-              : {}),
             ...(panelFit.boardMaxWidth !== null
               ? { "--board-max-width": `${panelFit.boardMaxWidth}px` }
               : {})
           } as CSSProperties
         }
       >
+        <header className="top-bar">
+          <div className="title-block">
+            {/* The live instruction, promoted to the primary "general's order" line. The game
+              title lives in the browser tab + start screen, kept out of the bar to save height. */}
+            <p className="command-prompt">{game.view.prompt}</p>
+          </div>
+          <div className="scoreboard" aria-label="Game status">
+            <div className="scoreboard-main">
+              <span className={`score score-red${turnSeat === "red" ? " is-active" : ""}`}>
+                {game.view.initiative === "red" ? <InitiativeBadge side="red" /> : null}
+                <span className="score-side">Red</span>
+                <span className="score-marker" aria-hidden="true" />
+                <span className="score-vp">{game.view.victoryPoints.red}</span>
+              </span>
+              <span className="score-dash" aria-hidden="true">
+                —
+              </span>
+              <span className={`score score-black${turnSeat === "black" ? " is-active" : ""}`}>
+                <span className="score-vp">{game.view.victoryPoints.black}</span>
+                <span className="score-marker" aria-hidden="true" />
+                <span className="score-side">Black</span>
+                {game.view.initiative === "black" ? <InitiativeBadge side="black" /> : null}
+              </span>
+              <span className="round-meta">
+                <span className="round-line">
+                  <span className="round-no">Round {game.view.round}</span>
+                  <span className="round-total">/ {game.view.maxRounds}</span>
+                </span>
+                <span className="phase-name">{phaseLabel(game.view.phase)}</span>
+              </span>
+            </div>
+            {/* Commander-remaining pips on their own row so the info line above stays within a
+              phone-width top bar. Red aligns left, Black right, mirroring the score line. */}
+            <div className="scoreboard-pips">
+              <span className="score-red">
+                <CommanderPips
+                  total={game.view.commandersTotal.red}
+                  remaining={game.view.commandersRemaining.red}
+                />
+              </span>
+              <span className="score-black">
+                <CommanderPips
+                  total={game.view.commandersTotal.black}
+                  remaining={game.view.commandersRemaining.black}
+                />
+              </span>
+            </div>
+          </div>
+        </header>
         <div className="board-column">
           <TerrainPicker
             options={terrain.options}
@@ -1239,86 +1235,89 @@ export function App() {
             bonuses={game.view.bonuses}
           />
 
-          {pendingCombat ? (
-            <CombatPanel
-              pendingCombat={pendingCombat}
-              areaLabel={combatAreaLabel}
-              canRoll={game.view.legal.canRollCombat}
-              canResolve={game.view.legal.canResolveCombat}
-              canReroll={game.view.legal.canRerollCombat}
-              canAmbush={game.view.legal.canAmbush}
-              canTakeCover={game.view.legal.canTakeCover}
-              busy={busy}
-              onRoll={() => submitCombat({ type: "combatRoll" })}
-              onRollAmbush={() => submitCombat({ type: "combatRoll", card: "ambush" })}
-              onResolve={() => submitCombat({ type: "combatResolve" })}
-              onTakeCover={() => submitCombat({ type: "combatResolve", card: "take_cover" })}
-            />
-          ) : game.view.pendingDecision && !(composer && game.view.legal.siegeAssault) ? (
-            <PendingDecisionPanel
-              decision={game.view.pendingDecision}
-              busy={busy}
-              onChoose={submitDecision}
-              primaryAction={
-                game.view.legal.siegeAssault
-                  ? { label: "Assault", onClick: startSiegeAssault }
-                  : undefined
-              }
-              tileChoices={decisionTiles}
-              pickedChoice={pickedDecision}
-              confirmLabel={
-                game.view.pendingDecision.kind === "shipStrike"
-                  ? "Confirm Shell"
-                  : game.view.pendingDecision.kind === "selectCombat"
-                    ? "Resolve battle"
-                    : "Confirm"
-              }
-            />
-          ) : game.view.status === "complete" ? (
-            <div className="game-over-banner" role="status">
-              <span className="game-over-banner-text">
-                Game over &mdash; {winnerName} wins {game.view.victoryPoints.red}&ndash;
-                {game.view.victoryPoints.black}
-              </span>
-              <button
-                type="button"
-                className="secondary-action"
-                onClick={() => setDismissedEndFor(null)}
-              >
-                Show result
-              </button>
-            </div>
-          ) : game.view.status === "abandoned" ? (
-            <div className="game-over-banner" role="status">
-              <span className="game-over-banner-text">Game abandoned</span>
-            </div>
-          ) : game.spectating ? (
-            <div className="spectating-banner" role="status">
-              Spectating
-            </div>
-          ) : (
-            <ActionBar
-              composer={composer}
-              isViewerActive={isViewerActive}
-              busy={busy}
-              viewerSeat={game.view.viewerSeat}
-              selectedAreaId={stepperAreaId}
-              availability={availability}
-              armedLabel={armedLabel}
-              placements={placements}
-              plans={game.view.legal.plans}
-              showSiege={game.view.legal.spaces.some((space) => space.type === "siege")}
-              onArmVerb={armVerb}
-              onStartPlacement={startPlacement}
-              onStartPlan={startPlan}
-              onPass={handlePass}
-              onAdjust={adjustCount}
-              onAdjustBonus={adjustBonus}
-              onAdjustSiege={adjustSiege}
-              onConfirm={handleConfirmOrder}
-              onCancel={cancelOrder}
-            />
-          )}
+          {/* The order controls: under the map, or (landscape) in the right column. */}
+          <div className="action-slot">
+            {pendingCombat ? (
+              <CombatPanel
+                pendingCombat={pendingCombat}
+                areaLabel={combatAreaLabel}
+                canRoll={game.view.legal.canRollCombat}
+                canResolve={game.view.legal.canResolveCombat}
+                canReroll={game.view.legal.canRerollCombat}
+                canAmbush={game.view.legal.canAmbush}
+                canTakeCover={game.view.legal.canTakeCover}
+                busy={busy}
+                onRoll={() => submitCombat({ type: "combatRoll" })}
+                onRollAmbush={() => submitCombat({ type: "combatRoll", card: "ambush" })}
+                onResolve={() => submitCombat({ type: "combatResolve" })}
+                onTakeCover={() => submitCombat({ type: "combatResolve", card: "take_cover" })}
+              />
+            ) : game.view.pendingDecision && !(composer && game.view.legal.siegeAssault) ? (
+              <PendingDecisionPanel
+                decision={game.view.pendingDecision}
+                busy={busy}
+                onChoose={submitDecision}
+                primaryAction={
+                  game.view.legal.siegeAssault
+                    ? { label: "Assault", onClick: startSiegeAssault }
+                    : undefined
+                }
+                tileChoices={decisionTiles}
+                pickedChoice={pickedDecision}
+                confirmLabel={
+                  game.view.pendingDecision.kind === "shipStrike"
+                    ? "Confirm Shell"
+                    : game.view.pendingDecision.kind === "selectCombat"
+                      ? "Resolve battle"
+                      : "Confirm"
+                }
+              />
+            ) : game.view.status === "complete" ? (
+              <div className="game-over-banner" role="status">
+                <span className="game-over-banner-text">
+                  Game over &mdash; {winnerName} wins {game.view.victoryPoints.red}&ndash;
+                  {game.view.victoryPoints.black}
+                </span>
+                <button
+                  type="button"
+                  className="secondary-action"
+                  onClick={() => setDismissedEndFor(null)}
+                >
+                  Show result
+                </button>
+              </div>
+            ) : game.view.status === "abandoned" ? (
+              <div className="game-over-banner" role="status">
+                <span className="game-over-banner-text">Game abandoned</span>
+              </div>
+            ) : game.spectating ? (
+              <div className="spectating-banner" role="status">
+                Spectating
+              </div>
+            ) : (
+              <ActionBar
+                composer={composer}
+                isViewerActive={isViewerActive}
+                busy={busy}
+                viewerSeat={game.view.viewerSeat}
+                selectedAreaId={stepperAreaId}
+                availability={availability}
+                armedLabel={armedLabel}
+                placements={placements}
+                plans={game.view.legal.plans}
+                showSiege={game.view.legal.spaces.some((space) => space.type === "siege")}
+                onArmVerb={armVerb}
+                onStartPlacement={startPlacement}
+                onStartPlan={startPlan}
+                onPass={handlePass}
+                onAdjust={adjustCount}
+                onAdjustBonus={adjustBonus}
+                onAdjustSiege={adjustSiege}
+                onConfirm={handleConfirmOrder}
+                onCancel={cancelOrder}
+              />
+            )}
+          </div>
         </div>
 
         <div

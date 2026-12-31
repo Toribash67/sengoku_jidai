@@ -107,7 +107,9 @@ button:disabled {
   justify-content: space-between;
   gap: 18px 24px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  /* A child of the layout grid: across the top, except in the landscape layout below. */
+  grid-column: 1 / -1;
+  margin-bottom: 8px;
   padding: 12px 16px;
   border: 1px solid var(--hairline);
   border-left: 5px solid var(--active-faction);
@@ -611,11 +613,18 @@ button:disabled {
   outline-offset: 1px;
 }
 
-/* Side-by-side layout: the side panel is exactly the viewport's remaining height and the log
-   stretches to fill whatever the other panels leave, scrolling on its own — no page scroll. */
+/* Side-by-side layout: the layout is exactly the viewport's height, so the side panel fills what
+   is left under the top bar and the log stretches to fill whatever the other panels leave,
+   scrolling on its own — no page scroll. (36px = the app shell's padding, top and bottom.) */
 @media (min-width: 901px) {
+  .game-layout {
+    height: calc(100vh - 36px);
+    height: calc(100dvh - 36px);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
   .side-panel {
-    height: var(--layout-height, auto);
+    min-height: 0;
     overflow-y: auto;
   }
 
@@ -823,7 +832,8 @@ button:disabled {
 }
 
 /* Bottom action bar: contextual + support actions when idle, compose controls when an
-   order is being built. Sits under the map in the board column. */
+   order is being built. Sits under the map in the board column (in the landscape layout, in the
+   right column instead). */
 .board-column {
   display: flex;
   flex-direction: column;
@@ -854,6 +864,13 @@ button:disabled {
 
 .terrain-picker-label {
   color: var(--sumi-soft);
+}
+
+/* Wraps the order controls (action bar, combat/decision panel, end banners). Transparent to
+   layout — so the bar stays a board-column child and can stick to the viewport bottom on small
+   screens — except in the landscape layout, where it is the grid item placed in the right column. */
+.action-slot {
+  display: contents;
 }
 
 .action-bar {
@@ -2087,4 +2104,86 @@ button:disabled {
   align-items: center;
   gap: 0.5rem;
   justify-content: space-between;
+}
+
+/* Landscape layout (a laptop or desktop screen): the map has the whole left column, top to
+   bottom, and everything else — top bar, order controls, panels, terrain picker — stacks in the
+   right column. The board column dissolves so its children place on the layout grid directly.
+   Kept at the end of the file so it overrides the base rules of everything it rearranges. */
+@media (min-width: 901px) and (min-aspect-ratio: 4/3) {
+  .game-layout {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "board divider top"
+      "board divider actions"
+      "board divider panel";
+  }
+
+  .game-layout:has(.terrain-picker) {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "board divider top"
+      "board divider actions"
+      "board divider panel"
+      "board divider picker";
+  }
+
+  .board-column {
+    display: contents;
+  }
+
+  .board-column > .board {
+    grid-area: board;
+    align-self: start;
+  }
+
+  .board-column > .terrain-picker {
+    grid-area: picker;
+    align-self: auto;
+    justify-self: start;
+    width: auto;
+  }
+
+  .action-slot {
+    display: block;
+    grid-area: actions;
+    min-width: 0;
+  }
+
+  .layout-divider {
+    grid-area: divider;
+  }
+
+  .side-panel {
+    grid-area: panel;
+    border-left: 0;
+    padding-left: 0;
+  }
+
+  /* The top bar at panel width: prompt above the scoreboard, which spans the column. */
+  .top-bar {
+    grid-area: top;
+    margin-bottom: 0;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .scoreboard {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+
+  .scoreboard-main {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 10px;
+  }
+
+  .score {
+    gap: 5px;
+  }
+
+  .round-meta {
+    padding-left: 10px;
+  }
 }
