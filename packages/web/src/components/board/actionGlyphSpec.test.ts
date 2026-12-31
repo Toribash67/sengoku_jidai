@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { actionGlyphSpec, type ActionGlyphVerb } from "./actionGlyph.js";
+import { actionGlyphSpec, type ActionGlyphVerb } from "./actionGlyphSpec.js";
 
 describe("actionGlyphSpec", () => {
   it("maps the four order verbs to their board token art", () => {

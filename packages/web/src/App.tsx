@@ -35,7 +35,7 @@ import { Hand } from "./components/board/Hand.js";
 import { describeArea } from "./components/board/areaLabel.js";
 import type { EventLookup } from "./components/board/eventLog.js";
 import { GameLog } from "./components/board/GameLog.js";
-import { buildLogEntries, mergeChat, type LoggedEvent } from "./components/board/gameLog.js";
+import { buildLogEntries, mergeChat, type LoggedEvent } from "./components/board/logEntries.js";
 import { capitalizeSeat, seatDisplayName } from "./components/board/gameOver.js";
 import { CommanderPips } from "./components/CommanderPips.js";
 import { GameOverOverlay } from "./components/GameOverOverlay.js";

@@ -2,7 +2,7 @@ import type { SeatId } from "@sengoku-jidai/engine/client";
 import { MAX_CHAT_LENGTH } from "@sengoku-jidai/shared";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { describeEventParts, eventSeat, type EventLookup, type LogPart } from "./eventLog.js";
-import type { LogEntry } from "./gameLog.js";
+import type { LogEntry } from "./logEntries.js";
 
 /** How close (px) to the bottom still counts as "reading the latest" for auto-scroll. */
 const STICK_SLACK = 24;

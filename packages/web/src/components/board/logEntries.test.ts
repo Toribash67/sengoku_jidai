@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ChatMessage } from "@sengoku-jidai/shared";
-import { buildLogEntries, mergeChat, type LoggedEvent } from "./gameLog.js";
+import { buildLogEntries, mergeChat, type LoggedEvent } from "./logEntries.js";
 
 const msg = (id: number, revision: number): ChatMessage => ({
   id,

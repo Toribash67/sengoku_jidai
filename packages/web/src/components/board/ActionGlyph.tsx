@@ -1,5 +1,5 @@
 import type { SeatId } from "@sengoku-jidai/engine/client";
-import { actionGlyphSpec, type ActionGlyphVerb } from "./actionGlyph.js";
+import { actionGlyphSpec, type ActionGlyphVerb } from "./actionGlyphSpec.js";
 import { SEAT_SOLID } from "./tileFill.js";
 
 /** Support glyphs are drawn on the same square field as the order tokens so every
